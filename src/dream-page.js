@@ -356,6 +356,7 @@ export async function handleDreamPage(request, env, dreamNumber) {
     </section>
   </main>
 
+  <script src="/ode-card.js?v=1"></script>
   <script>
   (function(){
     "use strict";
@@ -403,143 +404,15 @@ export async function handleDreamPage(request, env, dreamNumber) {
     async function buildCardCanvas(){
       await (document.fonts?.ready || Promise.resolve());
       const c=document.getElementById("official-dream-card-canvas")||document.createElement("canvas");
-      c.width=1080;c.height=1920;
-      const x=c.getContext("2d",{alpha:false});
-      if(!x)throw new Error("Canvas unavailable");
-
-      function txt(v,xp,yp,font,color,align){
-        x.font=font;x.fillStyle=color;x.textAlign=align||"left";x.textBaseline="alphabetic";
-        x.fillText(String(v||""),xp,yp);
-      }
-      function rr(px,py,pw,ph,r,fill,stroke){
-        x.lineWidth=1;roundRect(x,px,py,pw,ph,r,fill,stroke);
-      }
-      function cover(img,dx,dy,dw,dh){
-        const ir=img.width/img.height,dr=dw/dh;let sx=0,sy=0,sw=img.width,sh=img.height;
-        if(ir>dr){sw=img.height*dr;sx=(img.width-sw)/2}else{sh=img.width/dr;sy=(img.height-sh)/2}
-        x.drawImage(img,sx,sy,sw,sh,dx,dy,dw,dh);
-      }
-      function splitWord(word,maxWidth){
-        if(x.measureText(word).width<=maxWidth)return[word];
-        const out=[];let part="";
-        for(const ch of word){const next=part+ch;if(x.measureText(next).width<=maxWidth)part=next;else{if(part)out.push(part);part=ch}}
-        if(part)out.push(part);return out;
-      }
-      function wrap(value,maxWidth){
-        const words=String(value||"").trim().split(/\\s+/).filter(Boolean),out=[];let line="";
-        for(const raw of words){for(const word of splitWord(raw,maxWidth)){const next=line?line+" "+word:word;if(x.measureText(next).width<=maxWidth)line=next;else{if(line)out.push(line);line=word}}}
-        if(line)out.push(line);return out.length?out:[""];
-      }
-      function fitDream(value,maxWidth,maxHeight){
-        const sizes=[116,108,100,92,86,80,74,68,62,58,54,50,46,42];
-        for(const size of sizes){
-          x.font="850 "+size+"px Inter, Arial";
-          const lines=wrap(value,maxWidth),lh=Math.round(size*1.08);
-          if(lines.length<=9&&lines.length*lh<=maxHeight)return{size,lines,lh};
-        }
-        x.font="850 42px Inter, Arial";
-        let lines=wrap(value,maxWidth),lh=46,maxLines=Math.max(1,Math.floor(maxHeight/lh));
-        if(lines.length>maxLines){
-          lines=lines.slice(0,maxLines);let last=lines[maxLines-1]||"";
-          while(last&&x.measureText(last+"…").width>maxWidth)last=last.slice(0,-1).trim();
-          lines[maxLines-1]=(last||"")+"…";
-        }
-        return{size:42,lines,lh};
-      }
-      function fitSmall(value,maxWidth,start,min,weight){
-        let size=start;
-        while(size>min){x.font=(weight||"800")+" "+size+"px Space Grotesk, Inter, Arial";if(x.measureText(String(value||"")).width<=maxWidth)break;size-=1}
-        return size;
-      }
-      function gradient(x1,y1,x2,y2,stops){
-        const g=x.createLinearGradient(x1,y1,x2,y2);for(const stop of stops)g.addColorStop(stop[0],stop[1]);return g;
-      }
-
-      x.clearRect(0,0,1080,1920);
-      const bg=gradient(0,0,1080,1920,[[0,"#061923"],[.32,"#050b14"],[.68,"#090815"],[1,"#17091a"]]);
-      x.fillStyle=bg;x.fillRect(0,0,1080,1920);
-      let glow=x.createRadialGradient(70,120,0,70,120,760);glow.addColorStop(0,"rgba(50,236,255,.30)");glow.addColorStop(.35,"rgba(43,162,231,.12)");glow.addColorStop(1,"rgba(27,120,195,0)");x.fillStyle=glow;x.fillRect(0,0,900,940);
-      glow=x.createRadialGradient(1060,360,0,1060,360,820);glow.addColorStop(0,"rgba(255,70,220,.27)");glow.addColorStop(.38,"rgba(145,79,255,.14)");glow.addColorStop(1,"rgba(145,79,255,0)");x.fillStyle=glow;x.fillRect(260,0,820,1150);
-      glow=x.createRadialGradient(720,1900,0,720,1900,700);glow.addColorStop(0,"rgba(113,82,255,.18)");glow.addColorStop(1,"rgba(113,82,255,0)");x.fillStyle=glow;x.fillRect(160,1200,920,720);
-
-      x.save();x.strokeStyle="rgba(147,214,234,.032)";x.lineWidth=1;
-      for(let gx=36;gx<1080;gx+=54){x.beginPath();x.moveTo(gx,0);x.lineTo(gx,1920);x.stroke()}
-      for(let gy=36;gy<1920;gy+=54){x.beginPath();x.moveTo(0,gy);x.lineTo(1080,gy);x.stroke()}
-      x.restore();
-
-      const border=gradient(28,26,1052,1894,[[0,"#57f4ff"],[.25,"#55b6ff"],[.55,"#806bff"],[.78,"#d85dff"],[1,"#ff70cf"]]);
-      x.lineWidth=3;roundRect(x,25,25,1030,1870,58,null,border);
-      const topRail=gradient(68,0,1012,0,[[0,"rgba(67,241,255,.92)"],[.42,"rgba(111,111,255,.46)"],[1,"rgba(255,91,220,.92)"]]);
-      x.fillStyle=topRail;rr(70,62,940,5,3,topRail);
-
-      txt("OneDreamEach",82,145,"800 48px Space Grotesk, Inter, Arial","#F9FBFF");
-      txt("ONE PERSON · ONE DREAM · ONE PERMANENT PLACE",84,183,"800 14px Inter, Arial","#8195A7");
-      const officialFill=gradient(720,0,995,0,[[0,"rgba(38,216,237,.18)"],[1,"rgba(214,72,224,.22)"]]);
-      rr(735,102,270,72,36,officialFill,"rgba(163,198,240,.25)");
-      x.save();x.shadowColor="rgba(99,238,247,.85)";x.shadowBlur=15;x.fillStyle="#75EFF7";x.beginPath();x.arc(774,138,8,0,Math.PI*2);x.fill();x.restore();
-      txt("OFFICIAL DREAM",980,145,"900 17px Inter, Arial","#D8E6F1","right");
-
-      txt("DREAM ID",82,261,"900 16px Inter, Arial","#8799AA");
-      const numberGradient=gradient(74,0,958,0,[[0,"#47F1FF"],[.30,"#62C9FF"],[.58,"#8B83FF"],[.80,"#C765FF"],[1,"#FF6BD3"]]);
-      x.save();x.shadowColor="rgba(100,117,255,.35)";x.shadowBlur=18;txt("#"+padded,72,424,"900 184px Space Grotesk, Inter, Arial",numberGradient);x.restore();
-
-      const identityFill=gradient(70,460,1010,700,[[0,"rgba(8,31,43,.88)"],[.5,"rgba(12,17,35,.92)"],[1,"rgba(35,12,39,.90)"]]);
-      x.save();x.shadowColor="rgba(0,0,0,.36)";x.shadowBlur=18;x.shadowOffsetY=10;rr(70,468,940,248,34,identityFill,"rgba(158,184,230,.22)");x.restore();
-      x.lineWidth=2;roundRect(x,77,475,926,234,29,null,"rgba(106,229,244,.10)");
-      const flag=await loadFlag();
-      rr(98,500,160,112,24,"rgba(5,13,24,.95)","rgba(255,255,255,.20)");
-      if(flag){
-        x.save();rr(104,506,148,100,19);x.clip();cover(flag,104,506,148,100);x.restore();
-      }else{
-        txt(String(dream.countryCode||"WORLD").toUpperCase(),178,566,"900 24px Inter, Arial","#DCE9F2","center");
-      }
-      txt("FROM",286,524,"900 14px Inter, Arial","#8093A6");
-      const country=String(dream.country||"World").toUpperCase();
-      const countrySize=fitSmall(country,390,42,26,"850");
-      txt(country,286,574,"850 "+countrySize+"px Space Grotesk, Inter, Arial","#F7FAFC");
-      const dateValue=String(dream.dateLabel||"");
-      txt("ARCHIVED",972,522,"900 14px Inter, Arial","#8093A6","right");
-      txt(dateValue,972,565,"800 28px Space Grotesk, Inter, Arial","#E9F0F6","right");
-      const identityDivider=gradient(98,0,982,0,[[0,"rgba(66,232,246,.28)"],[.5,"rgba(255,255,255,.08)"],[1,"rgba(246,87,220,.28)"]]);
-      x.fillStyle=identityDivider;x.fillRect(98,632,884,2);
-      txt("DREAMER",99,648,"900 14px Inter, Arial","#8497A9");
-      const name=String(dream.nickname||"Anonymous");
-      const nameSize=fitSmall(name,850,64,40,"850");
-      const nameGradient=gradient(98,0,940,0,[[0,"#FFFFFF"],[.54,"#DDEBFF"],[1,"#D8C6FF"]]);
-      txt(name,98,704,"850 "+nameSize+"px Space Grotesk, Inter, Arial",nameGradient);
-
-      const dreamFill=gradient(70,760,1010,1608,[[0,"rgba(5,21,31,.88)"],[.48,"rgba(7,11,22,.94)"],[1,"rgba(27,8,31,.91)"]]);
-      rr(70,752,940,864,38,dreamFill,"rgba(156,182,231,.20)");
-      x.lineWidth=2;roundRect(x,78,760,924,848,31,null,"rgba(110,223,243,.085)");
-      txt("THE DREAM",112,834,"900 17px Inter, Arial","#91A4B6");
-      rr(112,856,122,5,3,numberGradient);
-      x.save();x.globalAlpha=.12;txt("“",932,1060,"700 300px Georgia, serif",numberGradient,"right");x.restore();
-      const dreamFit=fitDream(dream.dream_text,790,640);
-      const dreamTotal=dreamFit.lines.length*dreamFit.lh;
-      let dreamY=912+Math.max(0,(610-dreamTotal)/2)+dreamFit.size*.78;
-      const railY=Math.max(900,dreamY-dreamFit.size),railH=Math.min(610,dreamTotal+dreamFit.size*.30);
-      const dreamRail=gradient(0,railY,0,railY+railH,[[0,"#4AF0FF"],[.54,"#8874FF"],[1,"#FF62D9"]]);
-      x.save();x.shadowColor="rgba(109,112,255,.34)";x.shadowBlur=12;rr(111,railY,6,railH,3,dreamRail);x.restore();
-      for(const line of dreamFit.lines){
-        x.save();x.shadowColor="rgba(0,0,0,.50)";x.shadowBlur=7;x.shadowOffsetY=3;
-        txt(line,148,dreamY,"850 "+dreamFit.size+"px Inter, Arial","#FDFEFF");
-        x.restore();dreamY+=dreamFit.lh;
-      }
-
-      const footerLine=gradient(82,0,998,0,[[0,"rgba(72,235,247,.34)"],[.48,"rgba(255,255,255,.10)"],[1,"rgba(247,88,220,.34)"]]);
-      x.fillStyle=footerLine;x.fillRect(82,1660,916,2);
-      txt("PERMANENT ARCHIVE",82,1711,"900 14px Inter, Arial","#8194A7");
-      const rankGradient=gradient(82,0,480,0,[[0,"#50EEFA"],[.54,"#9991FF"],[1,"#FA6ED8"]]);
-      txt("1 OF 1,000,000",82,1764,"900 43px Space Grotesk, Inter, Arial",rankGradient);
-      txt("DREAMED BY",998,1709,"900 13px Inter, Arial","#8194A7","right");
-      const footerNameSize=fitSmall(name.toUpperCase(),410,29,18,"850");
-      txt(name.toUpperCase(),998,1745,"850 "+footerNameSize+"px Space Grotesk, Inter, Arial","#F3F6FA","right");
-      txt("ONE PERSON. ONE DREAM.",998,1791,"850 27px Space Grotesk, Inter, Arial","#F5F8FB","right");
-      const urlGradient=gradient(690,0,998,0,[[0,"#55EAF3"],[1,"#FF72D8"]]);
-      txt("ONEDREAMEACH.COM/DREAM/"+dream.dream_number,998,1826,"850 16px Inter, Arial",urlGradient,"right");
-      txt("COLLECTIBLE DREAM CARD · 9:16",82,1826,"900 13px Inter, Arial","#687B8D");
-
-      if(flag&&flag.__url)URL.revokeObjectURL(flag.__url);
+      if(!window.ODECard)throw new Error("Dream Card renderer unavailable");
+      await window.ODECard.draw(c,{
+        dream_number:dream.dream_number,
+        dream_text:dream.dream_text,
+        nickname:dream.nickname,
+        country:dream.country,
+        instagram:dream.instagram,
+        tiktok:dream.tiktok
+      },{format:"story"});
       dreamCard&&dreamCard.classList.add("is-rendered");
       return c;
     }
