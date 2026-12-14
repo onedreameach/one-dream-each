@@ -352,11 +352,12 @@ export async function handleDreamPage(request, env, dreamNumber) {
       <small>ONE MILLION PEOPLE &middot; ONE DREAM EACH</small>
       <h2>THIS DREAM HAS A PLACE.<br><span>WHAT ABOUT YOURS?</span></h2>
       <p>Leave one Dream, receive your permanent number and enter the same four-world archive.</p>
-      <a href="${siteUrl}/#leave">LEAVE YOUR DREAM &middot; &euro;1</a>
+      <a href="${siteUrl}/?ref=${encodeURIComponent(number)}#leave">LEAVE YOUR DREAM &middot; &euro;1</a>
     </section>
   </main>
 
   <script src="/ode-card.js?v=1"></script>
+  <script src="/ode-share.js?v=1"></script>
   <script>
   (function(){
     "use strict";

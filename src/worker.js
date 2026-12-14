@@ -1,6 +1,7 @@
 import Stripe from "stripe";
 import { handleDreamPage } from "./dream-page.js";
 import { handleOg } from "./og.js";
+import { handleChainStats } from "./chain-stats.js";
 
 const ONE_MILLION = 1000000;
 const DEFAULT_SITE_URL = "https://onedreameach.com";
@@ -3668,6 +3669,19 @@ export default {
      * OG / DREAM CARD
      * =====================================================
      */
+
+    if (
+      path ===
+      "/api/chain-stats"
+    ) {
+
+      return handleChainStats(
+        request,
+        env
+      );
+
+    }
+
 
     if (
       path ===
