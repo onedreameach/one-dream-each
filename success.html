@@ -1808,6 +1808,7 @@
 
 
 
+  <script src="/ode-card.js?v=1"></script>
   <script>
 
     let dreamUrl =
@@ -2848,7 +2849,126 @@
       ctx.restore();
     }
 
+    /*
+     * UNIQUE CONSTELLATION — every Dream number draws its own shape.
+     * Seeded by the Dream number, so the same Dream always looks the same.
+     */
+    function odeSeededRandom(seed) {
+      let a = seed | 0;
+      return function() {
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function drawDreamConstellation(ctx, dreamNumber) {
+      const n = Math.max(1, parseInt(dreamNumber, 10) || 1);
+      const rand = odeSeededRandom(n * 7919 + 13);
+
+      const count = 9 + Math.floor(rand() * 5);
+      const pts = [];
+
+      for (let i = 0; i < count; i++) {
+        pts.push({
+          x: 95 + rand() * 834,
+          y: 345 + rand() * 640,
+          r: 3 + rand() * 5
+        });
+      }
+
+      ctx.save();
+      ctx.shadowColor = "transparent";
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+
+      const line = ctx.createLinearGradient(95, 0, 929, 0);
+      line.addColorStop(0, "rgba(246,198,75,.32)");
+      line.addColorStop(1, "rgba(34,228,238,.32)");
+      ctx.strokeStyle = line;
+      ctx.lineWidth = 1.6;
+
+      for (let i = 1; i < pts.length; i++) {
+        let best = 0;
+        let bestDist = Infinity;
+
+        for (let j = 0; j < i; j++) {
+          const d = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
+          if (d < bestDist) { bestDist = d; best = j; }
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(pts[i].x, pts[i].y);
+        ctx.lineTo(pts[best].x, pts[best].y);
+        ctx.stroke();
+      }
+
+      pts.forEach(function(pt, index) {
+        const warm = pt.x < 512;
+        const color = warm ? "246,198,75" : "34,228,238";
+        const glow = pt.r * (index === 0 ? 7 : 4);
+
+        const g = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, glow);
+        g.addColorStop(0, "rgba(255,255,255,.95)");
+        g.addColorStop(0.22, "rgba(" + color + ",.55)");
+        g.addColorStop(1, "rgba(" + color + ",0)");
+
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, glow, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.restore();
+    }
+
+    function drawDreamPosition(ctx, dreamNumber) {
+      const n = Math.max(1, parseInt(dreamNumber, 10) || 1);
+      const barW = 380;
+      const barX = 960 - barW;
+      const barY = 334;
+      const pos = Math.min(n / 1000000, 1);
+      const dotX = barX + Math.max(6, barW * pos);
+
+      ctx.save();
+      ctx.shadowColor = "transparent";
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = "rgba(255,255,255,.16)";
+      ctx.fillRect(barX, barY, barW, 4);
+
+      const fill = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+      fill.addColorStop(0, "#F6C64B");
+      fill.addColorStop(1, "#22E4EE");
+      ctx.fillStyle = fill;
+      ctx.fillRect(barX, barY, Math.max(6, barW * pos), 4);
+
+      ctx.shadowColor = "rgba(246,198,75,.9)";
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.arc(dotX, barY + 2, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /*
+     * Shared Dream Card renderer (ode-card.js) — true 9:16 export.
+     * Falls back to the original 1024x1536 renderer if anything fails.
+     */
     async function buildStoryCardBlob(cardData) {
+      try {
+        if (window.ODECard) {
+          return await window.ODECard.blob(cardData, { format: "story" });
+        }
+      } catch (error) {
+        console.warn("Shared Dream Card fallback:", error);
+      }
+      return buildStoryCardBlobLegacy(cardData);
+    }
+
+    async function buildStoryCardBlobLegacy(cardData) {
       await loadStoryFonts();
 
       const canvas = document.createElement("canvas");
@@ -2866,6 +2986,8 @@
 
       const template = await loadStoryImage("/dream-card-template-v2.png");
       ctx.drawImage(template, 0, 0, 1024, 1536);
+
+      drawDreamConstellation(ctx, cardData.dream_number);
 
       const padded = String(cardData.dream_number).padStart(6, "0");
 
@@ -2887,7 +3009,18 @@
       ctx.fillStyle = CARD_CYAN;
       ctx.shadowColor = "transparent";
       ctx.shadowBlur = 0;
-      drawLetterSpacedText(ctx, "ONE HUMAN DREAM", 960, 307, 4, "right");
+      drawLetterSpacedText(
+        ctx,
+        Number(cardData.dream_number) <= 1000
+          ? "ONE OF THE FIRST 1,000"
+          : "ONE OF 1,000,000",
+        960,
+        307,
+        4,
+        "right"
+      );
+
+      drawDreamPosition(ctx, cardData.dream_number);
 
       drawColoredDream(ctx, cardData.dream_text || "");
 
