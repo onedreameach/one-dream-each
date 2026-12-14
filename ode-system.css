@@ -1,0 +1,65 @@
+/* ONEDREAMEACH design system v1 — additive layer, loaded after ode-polish.css */
+:root{
+  --ode-ink:#060814; --ode-dusk:#12163a; --ode-veil:#1c2150;
+  --ode-star:#f3eedc; --ode-ember:#f2b866; --ode-aurora:#5ed3c8; --ode-orchid:#9a86ff;
+  --ode-line:rgba(243,238,220,.14); --ode-text-dim:rgba(243,238,220,.68);
+  --ode-r-card:22px; --ode-r-pill:999px;
+  --ode-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 24px 60px -24px rgba(0,0,0,.8);
+  --ode-ease:cubic-bezier(.2,.8,.2,1);
+}
+#ode-stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.9}
+:focus-visible{outline:2px solid var(--ode-ember);outline-offset:3px}
+
+/* Dream Card: a small digital object to keep */
+.ode-dcard{position:relative;display:flex;flex-direction:column;gap:14px;padding:22px 22px 18px;
+  border-radius:var(--ode-r-card);color:var(--ode-star);overflow:hidden;isolation:isolate;
+  background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--c,var(--ode-orchid)) 22%,transparent),transparent 60%),
+             linear-gradient(160deg,var(--ode-veil),var(--ode-ink));
+  border:1px solid var(--ode-line);box-shadow:var(--ode-shadow);
+  transition:transform .35s var(--ode-ease),border-color .35s}
+.ode-dcard::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;
+  background:radial-gradient(1px 1px at 18% 24%,#fff,transparent),radial-gradient(1px 1px at 72% 62%,#fff,transparent),
+             radial-gradient(1.5px 1.5px at 44% 82%,var(--c,#fff),transparent),radial-gradient(1px 1px at 88% 18%,#fff,transparent)}
+.ode-dcard:hover{transform:translateY(-4px) rotate(-.25deg);border-color:var(--c,var(--ode-orchid))}
+.ode-dcard__num{font:700 .8rem/1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.14em;color:var(--c,var(--ode-ember))}
+.ode-dcard__text{font:500 1.15rem/1.5 Georgia,"Times New Roman",serif;max-width:46ch;text-wrap:pretty}
+.ode-dcard__meta{display:flex;justify-content:space-between;gap:12px;margin-top:auto;padding-top:12px;
+  border-top:1px solid var(--ode-line);font-size:.85rem;color:var(--ode-text-dim)}
+.ode-dcard__who{font-weight:700;color:var(--ode-star)}
+.ode-btn-share{all:unset;cursor:pointer;padding:6px 12px;border-radius:var(--ode-r-pill);border:1px solid var(--ode-line);font-size:.8rem}
+.ode-btn-share:hover{background:var(--ode-line)}
+@media (max-width:600px){.ode-dcard{padding:18px}.ode-dcard__text{font-size:1.05rem}}
+@media (prefers-reduced-motion:reduce){.ode-dcard{transition:none}#ode-stars{display:none}}
+
+/* HOME — mission section */
+.ode-mission{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:clamp(64px,10vw,140px) 20px;color:var(--ode-star)}
+.ode-mission h2{font:400 clamp(2.4rem,7vw,5.2rem)/.98 Anton,"Barlow Condensed",Impact,sans-serif;letter-spacing:.005em;max-width:15ch;text-wrap:balance}
+.ode-mission__lead{margin-top:20px;max-width:52ch;font:400 1.15rem/1.6 Georgia,serif;color:var(--ode-text-dim)}
+.ode-live{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 18px;margin:36px 0 10px}
+.ode-live strong{font:400 clamp(3rem,10vw,6.5rem)/1 Anton,Impact,sans-serif;color:var(--ode-ember);font-variant-numeric:tabular-nums}
+.ode-live span{color:var(--ode-text-dim);max-width:30ch}
+.ode-bar{height:6px;border-radius:6px;background:var(--ode-line);overflow:hidden;max-width:560px}
+.ode-bar i{display:block;height:100%;width:0;min-width:3px;background:linear-gradient(90deg,var(--ode-aurora),var(--ode-ember));transition:width 1.4s var(--ode-ease)}
+.ode-cta{display:inline-block;margin-top:30px;padding:16px 30px;border-radius:var(--ode-r-pill);background:var(--ode-ember);color:#160f02;font:700 1.05rem system-ui,sans-serif;text-decoration:none;transition:transform .25s var(--ode-ease),box-shadow .25s}
+.ode-cta:hover{transform:translateY(-2px);box-shadow:0 10px 40px -8px var(--ode-ember)}
+.ode-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:28px;margin:72px 0 0;padding:0;list-style:none;counter-reset:s}
+.ode-steps li{counter-increment:s;padding-top:18px;border-top:1px solid var(--ode-line)}
+.ode-steps li::before{content:counter(s);display:block;font:400 2rem Anton,Impact,sans-serif;color:var(--ode-aurora)}
+.ode-steps b{display:block;margin:6px 0;font-size:1.1rem}
+.ode-steps p{margin:0;color:var(--ode-text-dim);line-height:1.55}
+.ode-wallprev{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:72px}
+.ode-wallprev:empty{display:none}
+.ode-why{margin-top:72px;max-width:60ch;font:400 1.3rem/1.55 Georgia,serif}
+.ode-why a{color:var(--ode-aurora)}
+
+/* HOME hero: sharper title, quiet vignette (no markup changes) */
+.ode9-title{text-wrap:balance;letter-spacing:.005em}
+.ode9-hero{position:relative}
+.ode9-hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(80% 60% at 50% 110%,rgba(242,184,102,.14),transparent 70%)}
+
+/* Claim flow: reward list */
+.ode-reward{margin:18px 0 0;padding:18px 20px;border-radius:var(--ode-r-card);border:1px solid var(--ode-line);background:rgba(18,22,58,.55);color:var(--ode-star)}
+.ode-reward b{font:400 1.25rem Anton,Impact,sans-serif}
+.ode-reward ul{margin:10px 0 0;padding-left:18px;color:var(--ode-text-dim);line-height:1.55;font-size:.95rem}
+.ode-reward li{margin:6px 0}
+.ode-reward__founder{margin:12px 0 0;color:var(--ode-ember);font-size:.95rem}.ode-reward__founder:empty{display:none}

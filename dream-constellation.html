@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dream Constellation · OneDreamEach</title>
+<meta name="description" content="Every dream that invited another dream, drawn as a living constellation.">
+<link rel="icon" href="/favicon-32.png"><link rel="stylesheet" href="/ode-system.css?v=2">
+<style>
+html,body{margin:0;height:100%;background:var(--ode-ink);color:var(--ode-star);font-family:system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;z-index:1}
+.top{position:fixed;z-index:3;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:linear-gradient(var(--ode-ink),transparent);pointer-events:none}
+.top>*{pointer-events:auto}.top a{color:var(--ode-star);text-decoration:none}.top h1{margin:0;font:400 1.5rem Anton,Impact,sans-serif}
+.top .ode-cta{margin:0;padding:10px 18px;font-size:.95rem;color:#160f02}
+.stat{position:fixed;z-index:3;left:18px;bottom:18px;max-width:70vw;color:var(--ode-text-dim)}.stat b{display:block;font:400 2.4rem Anton,Impact,sans-serif;color:var(--ode-aurora)}
+#card{position:fixed;z-index:4;left:50%;bottom:16px;width:min(420px,calc(100% - 28px));transform:translate(-50%,140%);transition:transform .4s var(--ode-ease)}
+#card.open{transform:translate(-50%,0)}#card .ode-dcard{background-color:#060814;text-decoration:none}
+.hint{position:fixed;z-index:3;right:18px;bottom:18px;color:var(--ode-text-dim);font-size:.85rem}
+@media(prefers-reduced-motion:reduce){#card{transition:none}}
+</style></head><body>
+<canvas id="c" role="img" aria-label="Constellation of linked dreams"></canvas>
+<div class="top"><h1><a href="/">OneDreamEach</a></h1><a class="ode-cta" href="/#leave">Leave your dream</a></div>
+<div class="stat"><b id="n">0</b><span id="sub">dreams in the constellation</span></div>
+<div class="hint">Drag, pinch, tap a star</div>
+<div id="card" aria-live="polite"></div>
+<script>
+(function(){
+var cv=document.getElementById('c'),x=cv.getContext('2d'),dpr=Math.min(devicePixelRatio||1,2),w,h,V={k:1,x:0,y:0},nodes=[],edges=[],byId={},card=document.getElementById('card');
+var COL=['#9a86ff','#5ed3c8','#f2b866','#ff8fa3'];
+function fit(){w=cv.width=innerWidth*dpr;h=cv.height=innerHeight*dpr;V.x=w/2;V.y=h/2;V.k=Math.min(w,h)/900}
+function layout(ds){ds.forEach(function(d){d._ch=[];byId[d.id]=d});
+ var roots=[];ds.forEach(function(d){var p=byId[d.referred_by_dream_id];if(p){p._ch.push(d);d._p=p;edges.push([p,d])}});
+ ds.forEach(function(d){if(!d._p)roots.push(d)});
+ roots.forEach(function(r){r._n=1;(function cnt(a){a._ch.forEach(function(c){r._n++;cnt(c)})})(r)});
+ roots.sort(function(a,b){return b._n-a._n});
+ roots.forEach(function(r,i){var ang=i*2.39996,rad=70*Math.sqrt(i+.5)*(i?1.55:0);r.x=Math.cos(ang)*rad;r.y=Math.sin(ang)*rad;r._c=i%4;
+  (function place(a,depth,a0,a1){var m=a._ch.length;a._ch.forEach(function(c,j){var ang=a0+(a1-a0)*(j+.5)/m,d=26+depth*4;c.x=a.x+Math.cos(ang)*d;c.y=a.y+Math.sin(ang)*d;c._c=r._c;place(c,depth+1,ang-.8/(depth+1),ang+.8/(depth+1))})})(r,0,0,6.283)});
+ nodes=ds}
+var pts={},moved=0;
+function zoom(f,cx,cy){var nk=Math.min(Math.max(V.k*f,.2),12);f=nk/V.k;V.x=cx-(cx-V.x)*f;V.y=cy-(cy-V.y)*f;V.k=nk}
+cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);pts[e.pointerId]=e;moved=0});
+cv.addEventListener('pointermove',function(e){var o=pts[e.pointerId];if(!o)return;var ids=Object.keys(pts);
+ if(ids.length===2){var o2=pts[ids.find(function(i){return i!=e.pointerId})];zoom(Math.hypot(e.clientX-o2.clientX,e.clientY-o2.clientY)/Math.hypot(o.clientX-o2.clientX,o.clientY-o2.clientY),(e.clientX+o2.clientX)/2*dpr,(e.clientY+o2.clientY)/2*dpr)}
+ else{V.x+=(e.clientX-o.clientX)*dpr;V.y+=(e.clientY-o.clientY)*dpr;moved+=Math.abs(e.clientX-o.clientX)+Math.abs(e.clientY-o.clientY)}pts[e.pointerId]=e});
+cv.addEventListener('pointerup',function(e){delete pts[e.pointerId];if(moved<6)pick(e.clientX*dpr,e.clientY*dpr)});
+cv.addEventListener('pointercancel',function(e){delete pts[e.pointerId]});
+cv.addEventListener('wheel',function(e){e.preventDefault();zoom(e.deltaY<0?1.15:.87,e.clientX*dpr,e.clientY*dpr)},{passive:false});
+function S(n){return[V.x+n.x*V.k,V.y+n.y*V.k]}
+function mk(t,c,s){var e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e}
+function pick(px,py){var best=null,bd=1e9;nodes.forEach(function(n){var p=S(n),d=Math.hypot(p[0]-px,p[1]-py);if(d<bd){bd=d;best=n}});
+ if(!best||bd>26*dpr){card.classList.remove('open');return}
+ var a=mk('a','ode-dcard');a.href='/dream/'+encodeURIComponent(best.dream_number);a.style.setProperty('--c',COL[best._c||0]);
+ a.appendChild(mk('span','ode-dcard__num','Dream #'+String(best.dream_number).padStart(6,'0')));a.appendChild(mk('p','ode-dcard__text',best.dream_text||''));
+ var m=mk('div','ode-dcard__meta');m.appendChild(mk('span','ode-dcard__who',best.nickname||'Anonymous'));m.appendChild(mk('span','',best._ch.length+(best._ch.length===1?' dream invited':' dreams invited')));a.appendChild(m);
+ card.textContent='';card.appendChild(a);card.classList.add('open')}
+function draw(t){x.clearRect(0,0,w,h);var g=x.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.max(w,h)*.7);g.addColorStop(0,'#12163a');g.addColorStop(1,'#060814');x.fillStyle=g;x.fillRect(0,0,w,h);
+ x.lineWidth=dpr;edges.forEach(function(e,i){var a=S(e[0]),b=S(e[1]);x.strokeStyle='rgba(94,211,200,.35)';x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();
+  var f=((t/2200)+i*.137)%1;x.fillStyle='#f3eedc';x.beginPath();x.arc(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,1.6*dpr,0,6.28);x.fill()});
+ nodes.forEach(function(n,i){var p=S(n),r=(3+Math.min(7,n._ch.length*1.5))*dpr,tw=.7+.3*Math.sin(t/700+i),c=COL[n._c||0];
+  var gr=x.createRadialGradient(p[0],p[1],0,p[0],p[1],r*3.2);gr.addColorStop(0,c);gr.addColorStop(1,'rgba(0,0,0,0)');x.globalAlpha=.55*tw;x.fillStyle=gr;x.beginPath();x.arc(p[0],p[1],r*3.2,0,6.28);x.fill();
+  x.globalAlpha=1;x.fillStyle='#f3eedc';x.beginPath();x.arc(p[0],p[1],r*.6,0,6.28);x.fill()});
+ requestAnimationFrame(draw)}
+var all=[];function load(p){fetch('/api/dreams?limit=50&page='+p+'&sort=oldest',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+ document.getElementById('n').textContent=Number(d.count||0).toLocaleString();all=all.concat(d.dreams||[]);
+ if(d.hasMore&&p<20)load(p+1);else done()}).catch(function(){document.getElementById('sub').textContent='Could not load dreams. Reload to try again.'});
+ function done(){edges=[];byId={};layout(all);var n=edges.length;document.getElementById('sub').textContent=n?'dreams, '+n+' links between them':'dreams. The first links appear when someone invites the next dreamer.'}}
+addEventListener('resize',fit);fit();load(1);requestAnimationFrame(draw);
+})();
+</script></body></html>

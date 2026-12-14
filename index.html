@@ -21934,6 +21934,7 @@ body.claim-open .claim-v70 .claim-flow-shell{width:min(900px,100%)!important;min
   }
 }
 </style>
+<link rel="stylesheet" href="/ode-system.css?v=3">
 </head>
 
 
@@ -21974,7 +21975,7 @@ body.claim-open .claim-v70 .claim-flow-shell{width:min(900px,100%)!important;min
       </a>
 
       <div class="ode11-nav-menu" aria-label="Explore OneDreamEach">
-        <a href="/world-dream-map.html" class="ode41-tab map"><span class="ode41-tab-icon map"><svg viewBox="0 0 64 64" aria-hidden="true">
+        <a href="/dream-universe.html" class="ode41-tab map"><span class="ode41-tab-icon map"><svg viewBox="0 0 64 64" aria-hidden="true">
   <defs>
     <radialGradient id="odeMapSphere" cx="32" cy="24" r="30" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#25496B"/>
@@ -22271,6 +22272,22 @@ body.claim-open .claim-v70 .claim-flow-shell{width:min(900px,100%)!important;min
       </section>
 
 
+      <!-- HOME V2 — MISSION -->
+      <section class="ode-mission" aria-labelledby="ode-mission-title">
+        <h2 id="ode-mission-title">One dream can change a world. Together, we create one.</h2>
+        <p class="ode-mission__lead">A million people, one dream each. Every dream gets its own number, a place on the Wall, a light on the Map and a link in the Chain.</p>
+        <div class="ode-live"><strong id="ode-live-count">0</strong><span>dreams shared so far, out of 1,000,000</span></div>
+        <div class="ode-bar" role="progressbar" aria-label="Progress to one million dreams"><i id="ode-live-bar"></i></div>
+        <a class="ode-cta" href="#leave">Leave your dream</a>
+        <div class="ode-wallprev" id="ode-wallprev" aria-label="Latest dreams on the Wall"></div>
+        <ol class="ode-steps">
+          <li><b>Write it down</b><p>One dream, up to 280 characters. Pick your name, or stay a nickname.</p></li>
+          <li><b>Seal it for 1 euro</b><p>A secure Stripe checkout. Your dream is published only after the payment is confirmed.</p></li>
+          <li><b>Watch it enter the universe</b><p>You get your dream number, a shareable card, and an invite link to nominate the next dreamer.</p></li>
+        </ol>
+        <p class="ode-why">Each dream is one person saying out loud what they want. <a href="/explore.html">Read them on the Wall</a>, <a href="/dream-universe.html">find them on the Map</a>, follow the <a href="/chain.html">Chain</a>.</p>
+      </section>
+
       <!-- HOME V31 — FOUR DREAM WORLDS -->
       <section class="ode31-worlds" id="explore-onedreameach">
 
@@ -22284,7 +22301,7 @@ body.claim-open .claim-v70 .claim-flow-shell{width:min(900px,100%)!important;min
         </header>
 
         <nav class="ode31-quick" aria-label="Explore OneDreamEach">
-          <a href="/world-dream-map.html" class="map">
+          <a href="/dream-universe.html" class="map">
             <span class="ode31-quick-icon ode41-svg-icon ode41-map-icon"><svg viewBox="0 0 64 64" aria-hidden="true">
   <circle cx="32" cy="32" r="25" fill="#08131D"/>
   <circle cx="32" cy="32" r="23" fill="none" stroke="#6EDFF2" stroke-opacity=".72" stroke-width="1.6"/>
@@ -22373,7 +22390,7 @@ body.claim-open .claim-v70 .claim-flow-shell{width:min(900px,100%)!important;min
 
         <div class="ode33-previews" aria-label="Preview the four Dream worlds">
 
-          <a class="ode33-preview map" id="dream-map-home" href="/world-dream-map.html">
+          <a class="ode33-preview map" id="dream-map-home" href="/dream-universe.html">
             <div class="ode33-preview-icon ode41-svg-icon ode41-map-icon"><svg viewBox="0 0 64 64" aria-hidden="true">
   <circle cx="32" cy="32" r="25" fill="#08131D"/>
   <circle cx="32" cy="32" r="23" fill="none" stroke="#6EDFF2" stroke-opacity=".72" stroke-width="1.6"/>
@@ -26279,7 +26296,7 @@ body.claim-open .claim-v70 .claim-flow-shell{width:min(900px,100%)!important;min
       event.target.closest('a[href="#dream-chain-home"]');
 
     const mapLink =
-      event.target.closest('a[href="/world-dream-map.html"]');
+      event.target.closest('a[href="/dream-universe.html"]');
 
     if (chainLink) {
       event.preventDefault();
@@ -26719,7 +26736,7 @@ body.claim-open .claim-v70 .claim-flow-shell{width:min(900px,100%)!important;min
 <script id="ode27-map-link-fallback">
 (function () {
   document.addEventListener("click", function (event) {
-    const link = event.target.closest('a[href="/world-dream-map.html"]');
+    const link = event.target.closest('a[href="/dream-universe.html"]');
     if (!link) return;
 
     event.preventDefault();
@@ -27852,6 +27869,9 @@ body[data-ode-page="home"] .claim-v70-actions .claim-pay{min-height:68px!importa
 
 <script src="/ode-card.js?v=1"></script>
 <script src="/ode-claim-card.js?v=1"></script>
+<script src="/ode-stars.js?v=1" defer></script>
+<script src="/ode-home.js?v=1" defer></script>
+<script src="/ode-reward.js?v=1" defer></script>
 </body>
 </html>
 

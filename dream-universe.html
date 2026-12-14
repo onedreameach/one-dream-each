@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dream Universe Map · OneDreamEach</title>
+<meta name="description" content="Every real dream on a living map of the world. Zoom, drag, and open any dream.">
+<link rel="icon" href="/favicon-32.png"><link rel="stylesheet" href="/ode-system.css?v=2">
+<style>
+html,body{margin:0;height:100%;background:var(--ode-ink);color:var(--ode-star);font-family:system-ui,sans-serif;overflow:hidden}
+#map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;z-index:1}
+#map:active{cursor:grabbing}
+.top{position:fixed;z-index:3;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:linear-gradient(var(--ode-ink),transparent);pointer-events:none}
+.top>*{pointer-events:auto}.top a{color:var(--ode-star);text-decoration:none}
+.top h1{margin:0;font:400 1.5rem Anton,Impact,sans-serif}.top .ode-cta{margin:0;padding:10px 18px;font-size:.95rem}
+.stat{position:fixed;z-index:3;left:18px;bottom:18px;max-width:60vw;font-size:.95rem;color:var(--ode-text-dim)}
+.stat b{display:block;font:400 2.6rem Anton,Impact,sans-serif;color:var(--ode-ember)}
+.zoom{position:fixed;z-index:3;right:14px;bottom:18px;display:grid;gap:8px}
+.zoom button{width:44px;height:44px;border-radius:50%;border:1px solid var(--ode-line);background:var(--ode-dusk);color:var(--ode-star);font-size:1.3rem;cursor:pointer}
+#panel{position:fixed;z-index:4;right:0;top:0;bottom:0;width:min(380px,100%);padding:70px 16px 16px;overflow:auto;background:rgba(6,8,20,.92);border-left:1px solid var(--ode-line);transform:translateX(100%);transition:transform .4s var(--ode-ease)}
+#panel.open{transform:none}#panel h2{margin:0 0 4px;font:400 1.8rem Anton,Impact,sans-serif}
+#panel .ode-dcard{margin:14px 0;text-decoration:none}#close{position:absolute;top:14px;right:14px;all:unset;cursor:pointer;padding:8px 14px;border:1px solid var(--ode-line);border-radius:99px}
+@media(max-width:600px){#panel{top:auto;height:62vh;width:100%;border-left:0;border-top:1px solid var(--ode-line);transform:translateY(100%)}.stat{max-width:70vw}}
+@media(prefers-reduced-motion:reduce){#panel{transition:none}}
+</style></head><body>
+<canvas id="map" role="img" aria-label="World map of shared dreams"></canvas>
+<div class="top"><h1><a href="/">OneDreamEach</a></h1><a class="ode-cta" href="/#leave">Leave your dream</a></div>
+<div class="stat"><b id="n">0</b><span id="sub">dreams on the map</span></div>
+<div class="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button></div>
+<aside id="panel" aria-live="polite"><button id="close">Close</button><h2 id="ptitle"></h2><div id="plist"></div></aside>
+<script src="/ode-world.js?v=1"></script>
+<script>
+(function(){
+var W=window.ODE_WORLD,CEN=window.ODE_CENTROIDS,cv=document.getElementById('map'),x=cv.getContext('2d'),dpr=Math.min(devicePixelRatio||1,2);
+var ALIAS={'united states':'USA','usa':'USA','uk':'GBR','united kingdom':'GBR','russia':'RUS','south korea':'KOR','czechia':'CZE','czech republic':'CZE','ivory coast':'CIV',"côte d'ivoire":'CIV','democratic republic of the congo':'COD','tanzania':'TZA','vietnam':'VNM','türkiye':'TUR','turkey':'TUR'};
+var byName={};Object.keys(CEN).forEach(function(k){byName[CEN[k][2].toLowerCase()]=k});
+function iso(name){var n=String(name||'').toLowerCase().trim();return ALIAS[n]||byName[n]||null}
+var V={k:1,x:0,y:0},w,h,groups={},links=[],dreams=[],t0=performance.now();
+function fit(){w=cv.width=innerWidth*dpr;h=cv.height=innerHeight*dpr;V.k=Math.max(w/360,1);V.x=w/2;V.y=h/2+h*.04}
+function P(lo,la){return[V.x+lo*V.k,V.y-la*V.k*1.0]}
+function draw(now){x.clearRect(0,0,w,h);
+ var g=x.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.max(w,h)*.7);g.addColorStop(0,'#12163a');g.addColorStop(1,'#060814');x.fillStyle=g;x.fillRect(0,0,w,h);
+ x.fillStyle='#161b45';x.strokeStyle='rgba(154,134,255,.35)';x.lineWidth=dpr*.8;
+ W.features.forEach(function(f){var c=f.geometry.coordinates,polys=f.geometry.type==='Polygon'?[c]:c;x.beginPath();
+  polys.forEach(function(p){p.forEach(function(r){r.forEach(function(q,i){var a=P(q[0],q[1]);i?x.lineTo(a[0],a[1]):x.moveTo(a[0],a[1])});x.closePath()})});x.fill();x.stroke()});
+ x.lineWidth=dpr;
+ links.forEach(function(l){var a=P(l[0][0],l[0][1]),b=P(l[1][0],l[1][1]),mx=(a[0]+b[0])/2,my=Math.min(a[1],b[1])-Math.hypot(a[0]-b[0],a[1]-b[1])*.25;
+  x.strokeStyle='rgba(94,211,200,.45)';x.beginPath();x.moveTo(a[0],a[1]);x.quadraticCurveTo(mx,my,b[0],b[1]);x.stroke()});
+ Object.keys(groups).forEach(function(k,i){var G=groups[k],p=P(G.lo,G.la),r=(5+Math.min(14,Math.sqrt(G.n)*3))*dpr,tw=.75+.25*Math.sin(now/600+i);
+  var gr=x.createRadialGradient(p[0],p[1],0,p[0],p[1],r*3);gr.addColorStop(0,'rgba(242,184,102,'+.55*tw+')');gr.addColorStop(1,'rgba(242,184,102,0)');
+  x.fillStyle=gr;x.beginPath();x.arc(p[0],p[1],r*3,0,6.28);x.fill();x.fillStyle='#f3eedc';x.beginPath();x.arc(p[0],p[1],r*.5,0,6.28);x.fill();G.p=p;G.r=r*1.8});
+ requestAnimationFrame(draw)}
+// interaction: drag, wheel, pinch
+var pts={},last=0,moved=0;
+cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);pts[e.pointerId]=e;moved=0});
+cv.addEventListener('pointermove',function(e){var o=pts[e.pointerId];if(!o)return;var ids=Object.keys(pts);
+ if(ids.length===2){var o2=pts[ids.find(function(i){return i!=e.pointerId})],d0=Math.hypot(o.clientX-o2.clientX,o.clientY-o2.clientY),d1=Math.hypot(e.clientX-o2.clientX,e.clientY-o2.clientY);zoom(d1/d0,(e.clientX+o2.clientX)/2*dpr,(e.clientY+o2.clientY)/2*dpr)}
+ else{V.x+=(e.clientX-o.clientX)*dpr;V.y+=(e.clientY-o.clientY)*dpr;moved+=Math.abs(e.movementX||1)}pts[e.pointerId]=e});
+cv.addEventListener('pointerup',function(e){delete pts[e.pointerId];if(moved<6)pick(e.clientX*dpr,e.clientY*dpr)});
+cv.addEventListener('pointercancel',function(e){delete pts[e.pointerId]});
+cv.addEventListener('wheel',function(e){e.preventDefault();zoom(e.deltaY<0?1.15:.87,e.clientX*dpr,e.clientY*dpr)},{passive:false});
+function zoom(f,cx,cy){var nk=Math.min(Math.max(V.k*f,w/360*.9),w/360*30);f=nk/V.k;V.x=cx-(cx-V.x)*f;V.y=cy-(cy-V.y)*f;V.k=nk}
+document.getElementById('zi').onclick=function(){zoom(1.5,w/2,h/2)};document.getElementById('zo').onclick=function(){zoom(.67,w/2,h/2)};
+var panel=document.getElementById('panel'),pl=document.getElementById('plist'),pt=document.getElementById('ptitle');
+function mk(t,c,s){var e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e}
+function pick(px,py){var best=null,bd=1e9;Object.keys(groups).forEach(function(k){var G=groups[k];if(!G.p)return;var d=Math.hypot(G.p[0]-px,G.p[1]-py);if(d<Math.max(G.r,24*dpr)&&d<bd){bd=d;best=G}});
+ if(!best){panel.classList.remove('open');return}
+ pt.textContent=best.name+' · '+best.n+(best.n===1?' dream':' dreams');pl.textContent='';
+ best.list.slice(0,20).forEach(function(d,i){var a=mk('a','ode-dcard');a.href='/dream/'+encodeURIComponent(d.dream_number);a.style.setProperty('--c',['#9a86ff','#5ed3c8','#f2b866','#ff8fa3'][i%4]);
+  a.appendChild(mk('span','ode-dcard__num','Dream #'+String(d.dream_number).padStart(6,'0')));a.appendChild(mk('p','ode-dcard__text',d.dream_text||''));
+  var m=mk('div','ode-dcard__meta');m.appendChild(mk('span','ode-dcard__who',d.nickname||'Anonymous'));a.appendChild(m);pl.appendChild(a)});
+ panel.classList.add('open')}
+document.getElementById('close').onclick=function(){panel.classList.remove('open')};
+// progressive loading: pages of real dreams, grouped by country; chain links only between real parent/child dreams
+function load(page){fetch('/api/dreams?limit=50&page='+page+'&sort=newest',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+  document.getElementById('n').textContent=Number(d.count||0).toLocaleString();
+  (d.dreams||[]).forEach(function(r){dreams.push(r);var k=iso(r.country);if(!k)return;var c=CEN[k];(groups[k]=groups[k]||{name:r.country,lo:c[0],la:c[1],n:0,list:[]});groups[k].n++;groups[k].list.push(r)});
+  links=[];var byId={};dreams.forEach(function(r){byId[r.id]=r});dreams.forEach(function(r){var p=byId[r.referred_by_dream_id];if(p){var a=CEN[iso(p.country)],b=CEN[iso(r.country)];if(a&&b&&a!==b)links.push([[a[0],a[1]],[b[0],b[1]]])}});
+  if(d.hasMore&&page<20)load(page+1)}).catch(function(){document.getElementById('sub').textContent='Could not load dreams. Reload to try again.'})}
+addEventListener('resize',fit);fit();load(1);requestAnimationFrame(draw);
+})();
+</script></body></html>
